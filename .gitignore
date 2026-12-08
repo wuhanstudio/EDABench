@@ -8,4 +8,5 @@ designs/
 figures/
 models/
 model_weight/
+mlflow/
 mlflow.db

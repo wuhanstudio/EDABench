@@ -56,6 +56,8 @@ curl -fsSL https://pyenv.run | bash
 ```
 
 ```
+docker run -d -p 6379:6379 redis
+uv run rq worker --with-scheduler
 uv run mlflow server -p 3333 --host 0.0.0.0 --backend-store-uri sqlite:///mlflow.db
 ```
 

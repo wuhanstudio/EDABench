@@ -18,6 +18,8 @@ dependencies = [
     "tqdm>=4.70.0",
     "pytorch-msssim>=1.0.0",
     "mlflow>=3.18.0",
+    "rq>=3.0.1",
+    "natsort>=8.4.0",
 ]
 
 [tool.uv.sources]
