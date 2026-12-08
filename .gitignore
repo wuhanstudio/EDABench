@@ -6,4 +6,6 @@ temp/
 datasets/
 designs/
 figures/
-models/model_weight/
+models/
+model_weight/
+mlflow.db

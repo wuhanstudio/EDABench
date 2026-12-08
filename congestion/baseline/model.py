@@ -1,7 +1,9 @@
+# https://github.com/ycchen218/EDA-Congestion-Prediction
+
 import torch
 import torch.nn as nn
-from congestion.CoordConv import AddCoords
-from congestion.FPN import FPN101
+from congestion.baseline.CoordConv import AddCoords
+from congestion.baseline.FPN import FPN101
 
 class Decoder(nn.Module):
     def __init__(self,device):
@@ -33,7 +35,7 @@ class Decoder(nn.Module):
         return output
 
 
-class CongestionModel(nn.Module):
+class BaselineModel(nn.Module):
     def __init__(self,device):
         super().__init__()
         self.encoder = FPN101(device)

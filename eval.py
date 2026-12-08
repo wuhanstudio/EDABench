@@ -7,8 +7,8 @@ from pytorch_msssim import SSIM
 from loguru import logger
 from tqdm import tqdm
 
-from gpdl import GPDL
-from congestion.model import CongestionModel
+from congestion.circuitnet.gpdl import GPDL
+from congestion.baseline.model import BaselineModel
 from congestion.dataloader import LibrelaneDataset
 
 # feature channel order produced by LibrelaneDataset.feature_data: [pin, placement, rudy]

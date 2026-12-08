@@ -1,18 +1,24 @@
 import os
 from pathlib import Path
 
+import streamlit as st
+
 import cv2
 import numpy as np
-import streamlit as st
+
 import torch
 from PIL import Image
 from loguru import logger
 
-from gpdl import GPDL
-from congestion.model import CongestionModel
+from congestion.circuitnet.gpdl import GPDL
+from congestion.baseline.model import BaselineModel
 
+if __name__ == "__main__":
+    # ML Model Inference
+    st.subheader("ML Inference", divider=True)
 
-def st_machine_learning_section(designs_dir: Path, design_files):
+    designs_dir = Path("designs")
+    design_files = [f.name for f in designs_dir.iterdir() if f.is_dir()]
 
     ml_design_option = st.selectbox(
         "Choose a design for machine learning:",
@@ -83,7 +89,7 @@ def st_machine_learning_section(designs_dir: Path, design_files):
         with st.spinner("Running machine learning ...", show_time=True):
             if ml_model_option == "Librelane Model":
                 device = torch.device("cuda:0" if torch.cuda.is_available() else "cpu")
-                model = CongestionModel(device).to(device)
+                model = BaselineModel(device).to(device)
                 model.load_state_dict(torch.load(ml_model_path, map_location=device))
                 model.eval()
             else:
@@ -128,7 +134,7 @@ def st_machine_learning_section(designs_dir: Path, design_files):
     ]
     classic_run_option = st.selectbox("Choose a Classic run:", classic_run_files)
 
-    from heatmap import plot_map
+    from utils.heatmap import plot_map
 
     gt_heatmap = None
     if classic_run_option:
@@ -151,7 +157,7 @@ def st_machine_learning_section(designs_dir: Path, design_files):
         with st.spinner("Running machine learning ...", show_time=True):
             if ml_model_option == "Librelane Model":
                 device = torch.device("cuda:0" if torch.cuda.is_available() else "cpu")
-                model = CongestionModel(device).to(device)
+                model = BaselineModel(device).to(device)
                 model.load_state_dict(torch.load(ml_model_path, map_location=device))
                 model.eval()
             else:

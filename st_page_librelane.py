@@ -1,12 +1,23 @@
+import streamlit as st
+from pathlib import Path
+
 import json
 from pathlib import Path
 
-import streamlit as st
+from st_librelane import librelane_design_config, st_display_gds, st_run_librelane
 
-from workflow import librelane_design_config, st_display_gds, st_run_librelane
+if __name__ == "__main__":
+    # Part 1: Upload a design zip file
+    st.subheader("Part 1: Upload a Design", divider=True)
 
+    from st_upload import st_upload_design
+    st_upload_design()
 
-def st_librelane_section(designs_dir: Path, design_files):
+    designs_dir = Path("designs")
+    design_files = [f.name for f in designs_dir.iterdir() if f.is_dir()]
+
+    # Part 2: LibreLane Flow
+    st.subheader("Part 2: LibreLane Flow", divider=True)
 
     design_option = st.selectbox(
         "Choose a design:",

@@ -14,8 +14,8 @@ import cv2
 import torch
 import numpy as np
 from PIL import Image
-from gpdl import GPDL
-from congestion.model import CongestionModel
+from congestion.circuitnet.gpdl import GPDL
+from congestion.baseline.model import BaselineModel
 
 CLASSIC_FLOW_META = {
     "flow": "Classic",
@@ -79,6 +79,11 @@ def st_display_gds(design_option):
         design_output = (
             designs_run_dir / run_option / "final" / "gds" / f"{design_option}.gds"
         )
+        if not os.path.exists(design_output):
+            design_output = (
+                designs_run_dir / run_option / "final" / "gds" / f"{design_option}_top.gds"
+            )
+        logger.debug(f"Design output path: {design_output}")
         if os.path.exists(design_output):
             with st.spinner("Generating PNG ...", show_time=True):
                 # Convert GDS to SVG for display
@@ -117,7 +122,6 @@ def st_display_gds(design_option):
                     cairosvg.svg2png(
                         url=str(design_output_svg), write_to=str(design_output_png)
                     )
-
                 st.image(str(design_output_png), caption=f"{design_option} design")
         else:
             st.error("The chosen run does not have a valid output GDS file.", icon="🚨")
@@ -220,8 +224,7 @@ def st_run_librelane(design_option, design_config, workflow_option, model_path):
                         key=lambda d: d.name,
                     )
 
-                logger.debug(latest_run)
-                from heatmap import plot_map
+                from utils.heatmap import plot_map
                 if Path("placement.map").exists() and Path("rudy.map").exists():
                     logger.debug("Found placement.map and rudy.map in the current directory.")
                     st.success("Found placement.map and rudy.map.")
@@ -283,7 +286,7 @@ def st_run_librelane(design_option, design_config, workflow_option, model_path):
                         device = torch.device(
                             "cuda:0" if torch.cuda.is_available() else "cpu"
                         )
-                        model = CongestionModel(device).to(device)
+                        model = BaselineModel(device).to(device)
                         model.load_state_dict(
                             torch.load(model_path, map_location=device)
                         )
@@ -343,7 +346,11 @@ def st_run_librelane(design_option, design_config, workflow_option, model_path):
                 if (latest_run / "final" / "gds").exists():
                     st.success("Global routing completed successfully.")
 
+                    # Check for both possible GDS file names
                     gdss = Path(latest_run / "final" / "gds" / f"{design_option}.gds")
+                    if not gdss.exists():
+                        gdss = Path(latest_run / "final" / "gds" / f"{design_option}_top.gds")
+
                     library = gdstk.read_gds(gdss)
                     top_cells = library.top_level()
 

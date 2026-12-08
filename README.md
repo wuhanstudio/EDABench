@@ -40,3 +40,26 @@ Run app:
 ```
 uv run streamlit run app.py
 ```
+
+
+## Librelane Dataset
+
+```
+uv run python congestion/dataloader.py 
+```
+
+Install `pyenv` to train the model using MLFlow:
+
+```
+sudo apt install  libsqlite3-dev
+curl -fsSL https://pyenv.run | bash
+```
+
+```
+uv run mlflow server -p 3333 --host 0.0.0.0 --backend-store-uri sqlite:///mlflow.db
+```
+
+```
+export MLFLOW_TRACKING_URI=http://localhost:3333
+uv run mlflow run --experiment-name congestion-baseline --run-name default-run .
+```

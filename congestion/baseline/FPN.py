@@ -1,7 +1,7 @@
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
-from congestion.CoordConv import CoordConv2d
+from congestion.baseline.CoordConv import CoordConv2d
 
 from torch.autograd import Variable
 

@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 
-from gpdl import GPDL
+from congestion.circuitnet.gpdl import GPDL
 
 MAP_FILES = ["pin.map", "placement.map", "routing.map", "rudy.map"]
 CANVAS_SIZE = 256

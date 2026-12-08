@@ -5,13 +5,14 @@ from math import cos, pi
 from tqdm import tqdm
 import matplotlib.pyplot as plt
 from loguru import logger
+import mlflow
 
 import torch
 from torch.utils.data import DataLoader
 
 from pytorch_msssim import SSIM
 
-from congestion.model import CongestionModel
+from congestion.baseline.model import BaselineModel
 from congestion.dataloader import LibrelaneDataset
 
 device = torch.device("cuda:0" if torch.cuda.is_available() else "cpu")
@@ -94,7 +95,7 @@ def train(rootpath,batch_size,num_epochs,lr,fig_savepath,weight_savepath):
     test_loader = DataLoader(dataset=test_dataset, batch_size=batch_size, shuffle=False)
 
     #model
-    model = CongestionModel(device).to(device)
+    model = BaselineModel(device).to(device)
 
     #criterion
     ssim = SSIM(data_range=1, size_average=True, channel=1)
@@ -189,6 +190,15 @@ def train(rootpath,batch_size,num_epochs,lr,fig_savepath,weight_savepath):
         valid_losses.append(v/n2)
         valid_bce_losses.append(v_bce/n2)
 
+        if mlflow.active_run() is not None:
+            mlflow.log_metrics({
+                "train_bce_loss": t/n1/1000,
+                "val_bce_loss": v_bce/n2,
+                "train_ssim_loss": t_ssim/n1,
+                "val_ssim_loss": v/n2,
+                "learning_rate": optimizer.param_groups[0]["lr"],
+            }, step=e)
+
         logger.info("\n")
         logger.info(f'Epoch {e}: Train Loss: {t/n1/1000}  | Test Loss: {v_bce/n2}  | LR: {optimizer.param_groups[0]["lr"]:.6g}')
 
@@ -247,12 +257,15 @@ def train(rootpath,batch_size,num_epochs,lr,fig_savepath,weight_savepath):
 
 def parse_args():
     parser = argparse.ArgumentParser(description="Librelane Congestion Model Training")
-    parser.add_argument("--root_path", default="./datasets/", type=str, help='The path of the data file')
+    parser.add_argument("--epochs", default=1000, type=int, help='The training epochs')
+    parser.add_argument("--lr", default=0.0001, type=float, help='learning rate [0,1]')
     parser.add_argument("--batch_size", default=8, type=int, help='The batch size')
-    parser.add_argument("--num_epochs", default=1000, type=int, help='The training epochs')
+
+    parser.add_argument("--root_folder", default="./datasets/", type=str, help='The path of the data file')
     parser.add_argument("--weight_path", default="./models/model_weight", type=str, help='The path to save the model weight')
     parser.add_argument("--fig_path", default="./figures", type=str, help='The path of the figure file')
-    parser.add_argument("--learning_rate", default=0.0001, type=float, help='learning rate [0,1]')
+    parser.add_argument("--run_name", default="default_run", type=str, help='The MLflow run name')
+
     args = parser.parse_args()
     return args
 
@@ -266,7 +279,19 @@ if __name__ == "__main__":
     if not os.path.exists(args.fig_path):
         os.makedirs(args.fig_path)
 
-    train(rootpath=args.root_path,batch_size=args.batch_size,num_epochs=args.num_epochs,lr=args.learning_rate,
-          fig_savepath=args.fig_path,weight_savepath=args.weight_path)
+    with mlflow.start_run(run_name=args.run_name):
+        mlflow.log_params({
+            "epochs": args.epochs,
+            "learning_rate": args.lr,
+            "batch_size": args.batch_size,
+            "root_folder": args.root_folder,
+        })
+
+        train(rootpath=args.root_folder, batch_size=args.batch_size,num_epochs=args.epochs,lr=args.lr,
+              fig_savepath=args.fig_path,weight_savepath=args.weight_path)
+
+        mlflow.log_artifacts(args.fig_path, artifact_path="figures")
+        mlflow.log_artifacts(args.weight_path, artifact_path="model_weights")
+
     end = time.time()
-    logger.info("training cost time：%f sec" % (end - start))
+    logger.info("training cost time: %f sec" % (end - start))
