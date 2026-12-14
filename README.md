@@ -41,27 +41,36 @@ Run app:
 uv run streamlit run app.py
 ```
 
+## Model Training
 
-## Librelane Dataset
-
-```
-uv run python congestion/dataloader.py 
-```
-
-Install `pyenv` to train the model using MLFlow:
+Install `pyenv` to train the model using `MLFlow`:
 
 ```
 sudo apt install  libsqlite3-dev
 curl -fsSL https://pyenv.run | bash
 ```
 
+`rq` is used to schedule training tasks:
+
 ```
 docker run -d -p 6379:6379 redis
 uv run rq worker --with-scheduler
+```
+
+Starting up `MLFlow` to monitor the training progess:
+
+```
 uv run mlflow server -p 3333 --host 0.0.0.0 --backend-store-uri sqlite:///mlflow.db
 ```
 
 ```
 export MLFLOW_TRACKING_URI=http://localhost:3333
 uv run mlflow run --experiment-name congestion-baseline --run-name default-run .
+```
+
+
+## Librelane Dataset
+
+```
+uv run python congestion/dataloader.py 
 ```
